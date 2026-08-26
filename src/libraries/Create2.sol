@@ -1,4 +1,4 @@
-// SPDX-License-Identifier:MIT
+// SPDX-License-Identifier: MIT
 
 pragma solidity ^0.8.20;
 import {Errors} from "./Errors.sol";
@@ -6,13 +6,7 @@ import {Errors} from "./Errors.sol";
 library Create2 {
     error Create2EmptyBytecode();
 
-    /**
-     */
-    function depoly(
-        uint256 amount,
-        bytes32 salt,
-        bytes memory bytecode
-    ) internal returns (address addr) {
+    function deploy(uint256 amount, bytes32 salt, bytes memory bytecode) internal returns (address addr) {
         if (address(this).balance < amount) {
             revert Errors.InsufficientBalance(address(this).balance, amount);
         }
@@ -55,59 +49,51 @@ library Create2 {
         }
     }
 
-    function computeAddress(
-        bytes32 salt,
-        bytes32 byteCodeHash
-    ) internal view returns (address) {
-        return computeAddress(salt, byteCodeHash,address(this));
+    function computeAddress(bytes32 salt, bytes32 byteCodeHash) internal view returns (address) {
+        return computeAddress(salt, byteCodeHash, address(this));
     }
 
     //keccak256( 0xff ++ address ++ salt ++ keccak256(init_code))[12:]
-    function computeAddress(
-        bytes32 salt, 
-        bytes32 bytecodeHash,
-        address depolyer
-    ) internal pure returns(address addr){
-        assembly ("memory-safe"){
+    function computeAddress(bytes32 salt, bytes32 bytecodeHash, address deployer) internal pure returns (address addr) {
+        assembly ("memory-safe") {
             let ptr := mload(0x40)
 
-            //ptr at 0x00   
-            //0x00 
+            //ptr at 0x00
+            //0x00
             //0x20
             //0x40 --------------------------bytecodeHash--------------------------
-            mstore(add(ptr,0x40),bytecodeHash)
+            mstore(add(ptr, 0x40), bytecodeHash)
 
-            //ptr at 0x00   
-            //0x00 
+            //ptr at 0x00
+            //0x00
             //0x20 --------------------------salt----------------------------------
             //0x40 --------------------------bytecodeHash--------------------------
-            mstore(add(ptr,0x20),salt)
-            
-            //ptr at 0x00   
+            mstore(add(ptr, 0x20), salt)
+
+            //ptr at 0x00
             //0x00 000000000000000000000000AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
             //0x20 --------------------------salt----------------------------------
             //0x40 --------------------------bytecodeHash--------------------------
-            mstore(ptr,depolyer)
+            mstore(ptr, deployer)
 
             //ptr at 0x0b                __(here)
             //0x00 000000000000000000000000AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
             //0x20 --------------------------salt----------------------------------
             //0x40 --------------------------bytecodeHash--------------------------
-            let start := add(ptr,0x0b)
+            let start := add(ptr, 0x0b)
 
             //ptr at 0x0b                __(here)
             //0x00 0000000000000000000000ffAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
             //0x20 --------------------------salt----------------------------------
             //0x40 --------------------------bytecodeHash--------------------------
-            mstore8(start,0xff)
+            mstore8(start, 0xff)
 
             //keccak256
             //bbbbbbbbbbbbbbbbbbbbbbffAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
             //000000000000000000000000ffffffffffffffffffffffffffffffffffffffff
-            //and 
+            //and
             //000000000000000000000000AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-            addr := and(keccak256(start,85),0xffffffffffffffffffffffffffffffffffffffff) 
+            addr := and(keccak256(start, 85), 0xffffffffffffffffffffffffffffffffffffffff)
         }
     }
-
 }
