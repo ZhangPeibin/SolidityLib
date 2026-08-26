@@ -3,13 +3,13 @@
 A curated Foundry workspace for reusable Solidity libraries, reference
 contracts, and a small educational EVM opcode interpreter.
 
+> **Status:** Maintained. Reusable libraries are covered by Foundry tests;
+> examples and legacy contracts remain educational and unaudited.
+
 This repository consolidates the former `solidity_lib`, `solidity_code_ex`,
 and `opcode` repositories. Their Git histories remain connected to this
 repository, so the original work is still traceable after the old repositories
 are removed.
-
-> The contracts under `src/examples` and `legacy` are educational references.
-> They have not been audited and should not be deployed unchanged.
 
 ## Layout
 
